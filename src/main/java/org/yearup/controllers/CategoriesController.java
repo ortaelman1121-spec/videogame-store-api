@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PutMapping;
 
 // add the annotations to make this a REST controller
 // add the annotation to make this controller the endpoint for the following url
@@ -85,11 +86,23 @@ public class CategoriesController
 
     // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
     // add annotation to ensure that only an ADMIN can call this function
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
-    {
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Category updateCategory(@PathVariable int id, @RequestBody Category category) {
         // update the category by id and return the updated category (200 OK)
-        return null;
+        //update it using service
+        Category updated = categoryService.update(id, category);
+
+        //return 404 if the category does not exist
+        if (updated == null)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        //return the updated category
+        return  updated;
     }
+
 
 
     // add annotation to call this method for a DELETE action - the url path must include the categoryId
