@@ -40,4 +40,35 @@ class ProductServiceTest {
         // Both products should be returned
         assertEquals(2, results.size());
     }
+
+    @Test
+    public void update_shouldSave_NewStockQuantity()
+    {
+        // ARRANGE
+        // Create a simulated repository and service
+        ProductRepository repository = mock(ProductRepository.class);
+        ProductService service = new ProductService(repository);
+
+        // Create the original product with 50 in stock
+        Product existing = new Product();
+        existing.setProductId(1);
+        existing.setStock(50);
+
+        // Create the updated product with 75 in stock
+        Product updated = new Product();
+        updated.setStock(75);
+
+        // Simulate finding and saving the product
+        when(repository.findById(1))
+                .thenReturn(java.util.Optional.of(existing));
+        when(repository.save(existing)).thenReturn(existing);
+
+        // ACT
+        Product result = service.update(1, updated);
+
+        // ASSERT
+        // Verify that the stock quantity was updated
+        assertEquals(75, result.getStock());
+    }
+
 }
