@@ -57,6 +57,7 @@ public class CategoryService
 
     public void delete(int categoryId)
     {
-        // delete category
+        // delete category using its id
+        categoryRepository.deleteById(categoryId);
     }
 }
