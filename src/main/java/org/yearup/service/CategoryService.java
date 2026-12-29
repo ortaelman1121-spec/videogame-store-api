@@ -18,30 +18,46 @@ public class CategoryService
 
     public List<Category> getAllCategories()
     {
-        // get all categories
-        return null;
+        // get all categories, retrieve all categories from database
+        return categoryRepository.findAll();
     }
 
     public Category getById(int categoryId)
     {
-        // get category by id
-        return null;
+        // find the category using its ID
+        return categoryRepository.findById(categoryId).orElse(null);
     }
 
     public Category create(Category category)
     {
         // create a new category
-        return null;
+        category.setCategoryId(0);
+        return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category)
     {
         // update category and return the updated category
-        return null;
+        //find existing category
+        Category existing = categoryRepository.findById(categoryId).orElse(null);
+
+        //checking if category exists
+        if (existing == null)
+        {
+            return null;
+        }
+
+        //update categories information
+        existing.setName(category.getName());
+        existing.setDescription(category.getDescription());
+
+        //save and return the updated category
+        return categoryRepository.save(existing);
     }
 
     public void delete(int categoryId)
     {
-        // delete category
+        // delete category using its id
+        categoryRepository.deleteById(categoryId);
     }
 }
