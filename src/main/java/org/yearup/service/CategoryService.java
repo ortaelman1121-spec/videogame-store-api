@@ -18,8 +18,8 @@ public class CategoryService
 
     public List<Category> getAllCategories()
     {
-        // get all categories
-        return null;
+        // get all categories, retrieve all categories from database
+        return categoryRepository.findAll();
     }
 
     public Category getById(int categoryId)
