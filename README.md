@@ -1,6 +1,6 @@
 # Video Game Store API
 
-A Spring Boot API for browsing games and accessories. Customers can combine category, price and genre filters. Administrators can create, edit and delete categories. MySQL stores the catalog, and the supplied web client displays the results.
+A Spring Boot API for browsing games and accessories and saving a shopping cart between visits. Customers can combine category, price and genre filters. Administrators can create, edit and delete categories. MySQL stores the catalog, and the supplied web client displays the results.
 
 ## Search in action
 
@@ -9,6 +9,14 @@ The PC Games category returned seven products between $25 and $60 in the demo. C
 ![PC Games filtered to RPG titles between $25 and $60](docs/filters.png)
 
 Try the same search with the demo database at [localhost:8080/products?cat=2&minPrice=25&maxPrice=60&subCategory=RPG](http://localhost:8080/products?cat=2&minPrice=25&maxPrice=60&subCategory=RPG).
+
+## Shopping cart
+
+Customers can add games, change quantities and clear their cart. The controller uses the signed-in username to look up the account ID. MySQL stores one row per product in that account’s cart. Adding the same game again increases its quantity.
+
+![Cart showing Zelda, God of War and Halo Infinite with one copy each](docs/cart.png)
+
+I added these three games, signed out and signed back in with the same account. All three were still there. After I clicked **Clear** and refreshed the page, the cart stayed empty.
 
 ## How a request reaches the database
 
@@ -38,7 +46,7 @@ For category details, the controller calls `CategoryService` and `CategoryReposi
 
 ## API reference
 
-All paths start at `http://localhost:8080`. For admin requests, send a username and password as JSON to `POST /login`. Use the returned token in Insomnia under **Auth → Bearer Token**.
+All paths start at `http://localhost:8080`. For cart and admin requests, send a username and password as JSON to `POST /login`. Use the returned token in Insomnia under **Auth → Bearer Token**.
 
 | Method | Path | Purpose | Success |
 |---|---|---|---|
@@ -52,7 +60,20 @@ All paths start at `http://localhost:8080`. For admin requests, send a username 
 | GET | `/products/{id}` | Get a single product | 200 |
 | PUT | `/products/{id}` | Update a product as admin, including stock | 200 |
 
-Example category body for POST or PUT
+### Shopping cart endpoints
+
+Each request requires a bearer token and returns the signed-in user’s updated cart, including product details, quantities, line totals and the cart total.
+
+| Method | Path | Request body | Result |
+|---|---|---|---|
+| GET | `/cart` | None | 200 · Current cart |
+| POST | `/cart/products/{productId}` | None | 201 · Add one copy |
+| PUT | `/cart/products/{productId}` | `{"quantity": 3}` | 200 · Set quantity for an existing item |
+| DELETE | `/cart` | None | 200 · Empty cart |
+
+For example, sending POST twice for product 1 in an empty cart gives two copies. Sending the PUT example next changes the quantity to three. A quantity below one returns 400.
+
+### Example category body for POST or PUT
 
 ```json
 {
@@ -61,7 +82,7 @@ Example category body for POST or PUT
 }
 ```
 
-Use the ID returned by POST for subsequent requests. A missing category returns 404 on a single-category lookup. A successful DELETE has an empty response body.
+Use the ID returned by POST for subsequent requests. A missing category returns 404 on a single-category lookup. A successful category DELETE has an empty response body.
 
 ![Insomnia shows GET categories returning 200 and three categories](docs/categories.png)
 
@@ -102,6 +123,24 @@ Run `ProductServiceTest` in IntelliJ or use `./mvnw -Dtest=ProductServiceTest te
 
 Counts reflect the local demo data and can change when records are added or removed.
 
-## Scope
+## Insomnia results
 
-The project builds on the instructor’s starter API and separate website. The work here covers product fixes and category management. Shopping cart, profile editing and checkout are optional phases. The supplied client shows cart controls, but adding a product to the cart is currently unavailable.
+| Test folder | Checks passed |
+|---|---:|
+| Setup and authentication | 7/7 |
+| Phase 1 · Categories | 36/36 |
+| Phase 2 · Product search and stock updates | 26/26 |
+| Phase 3 · Shopping cart | 37/37 |
+| **Total** | **106/106** |
+
+These results come from local runs of the supplied Capstone 3 API Tests collection. The checks include expected errors, such as a 401 response when a visitor requests a cart without logging in.
+
+Use a disposable demo database when running the collection. Some requests change product data or clear the test account’s cart.
+
+## Scope and future versions
+
+I built on the instructor’s starter API and tested it with the supplied web client. The current version covers categories, product search and updates, and the shopping cart. I would prioritize the following additions.
+
+1. **Checkout.** Save an order and its line items in one transaction. Clear the cart only after the order saves successfully.
+2. **Order history.** Let customers review past purchases by retrieving orders for the signed-in account.
+3. **Profile editing.** Add GET and PUT endpoints for the signed-in customer’s profile so customers can keep contact details current.
